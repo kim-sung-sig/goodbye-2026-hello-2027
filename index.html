@@ -1,6 +1,3 @@
----
-layout: null
----
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -12,17 +9,17 @@ layout: null
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="굿바이 2026, 안녕 2027">
 <meta property="og:description" content="눈 내리는 겨울에서 벚꽃 피는 봄으로, 달력을 넘겨 새해 인사를 만나보세요.">
-<meta property="og:url" content="{{ '/' | absolute_url | escape }}">
-<meta property="og:image" content="{{ '/og-image.jpg' | absolute_url | escape }}">
+<meta property="og:url" content="https://kim-sung-sig.github.io/goodbye-2026-hello-2027/">
+<meta property="og:image" content="https://kim-sung-sig.github.io/goodbye-2026-hello-2027/og-calendar.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="눈 덮인 집과 벚꽃 아래 포옹하는 두 사람. 굿바이 2026, 안녕 2027">
+<meta property="og:image:alt" content="눈 내리는 밤, 31일 달력과 빨간 목도리를 두른 양. 굿바이 2026, 안녕 2027">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="굿바이 2026, 안녕 2027">
 <meta name="twitter:description" content="눈 내리는 겨울에서 벚꽃 피는 봄으로, 달력을 넘겨 새해 인사를 만나보세요.">
-<meta name="twitter:image" content="{{ '/og-image.jpg' | absolute_url | escape }}">
-<meta name="twitter:image:alt" content="눈 덮인 집과 벚꽃 아래 포옹하는 두 사람. 굿바이 2026, 안녕 2027">
+<meta name="twitter:image" content="https://kim-sung-sig.github.io/goodbye-2026-hello-2027/og-calendar.jpg">
+<meta name="twitter:image:alt" content="눈 내리는 밤, 31일 달력과 빨간 목도리를 두른 양. 굿바이 2026, 안녕 2027">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Gowun+Dodum&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <style>
@@ -132,6 +129,13 @@ main {
   position: absolute; left: 0; top: 10cqw; z-index: 3; pointer-events: none; box-shadow: none;
   transform-origin: 10% 0; animation: tear 1.1s cubic-bezier(.5, 0, .9, .6) forwards;
 }
+.tap { position:relative; margin-top:10px; border:0; border-radius:99px; padding: .58em 1.2em .5em; font: 400 clamp(15px,calc(var(--w)*.046),24px)/1.2 var(--font-title); cursor:pointer; color:var(--ink); background:linear-gradient(#ffe8a1,#ffcb54); box-shadow:0 3px #cc8723,0 6px 18px #160e4266; touch-action:manipulation; }
+.tap::before { content:""; position:absolute; left:50%; top:-6px; transform:translateX(-50%); border-bottom:7px solid #ffe8a1; border-inline:8px solid transparent; }
+.tap:active {translate:0 2px} .tap:focus-visible {outline:3px solid white;outline-offset:4px}
+.finger {position:absolute;right:-20%;top:45%;width:36%;pointer-events:none;filter:drop-shadow(0 2px 3px #26174055);transform:rotate(-26deg)}
+@media(prefers-reduced-motion:no-preference){.finger{animation:point 1.65s ease-in-out infinite}.ring{animation:ping 1.65s ease-out infinite;transform-origin:24px 18px}}
+@keyframes point {0%,55%,100%{transform:translate(10%,12%) rotate(-26deg)}25%,32%{transform:rotate(-26deg) scale(.94)}}
+@keyframes ping{0%,23%{opacity:0;transform:scale(.4)}26%{opacity:1}55%,100%{opacity:0;transform:scale(1.35)}}
 .hint { font-family: var(--font-title); font-size: calc(var(--w) * .036); opacity: .85; text-shadow: 0 1px 6px rgba(20, 20, 60, .6); }
 .open-letter {
   padding: .5em 1.2em .45em; border: 2px solid #f0b94a; border-radius: 99px; cursor: pointer;
@@ -249,8 +253,10 @@ dialog[open] { animation: pop .5s cubic-bezier(.3, 1.4, .5, 1); }
       <span class="dow" id="dow"></span>
       <span class="memo" id="memo" aria-live="polite"></span>
     </button>
+    <svg id="finger" class="finger" aria-hidden="true" viewBox="0 0 64 82" fill="none" stroke-width="3" stroke-linejoin="round"><circle class="ring" cx="24" cy="18" r="13" stroke="#ec8a21"/><path fill="#fff6df" stroke="#392749" d="M19 46V18a5 5 0 0 1 10 0v18q5-7 10 1 7-4 10 4 10-2 10 8v7q0 10-8 19H25L6 51q-4-11 6-8l7 6Z"/></svg>
   </div>
-  <p class="hint" id="hint">달력을 눌러 한 장씩 넘겨 보세요</p>
+  <button class="tap" id="tap">달력을 톡! 눌러 보세요</button>
+  <p class="hint" id="hint" hidden></p>
   <button class="open-letter" id="openLetter" hidden>💌 편지 읽기</button>
 </main>
 
@@ -393,6 +399,10 @@ for (const line of CARD.letter) $('letterBody').append(Object.assign(document.cr
 $('openLetter').addEventListener('click', () => $('letter').showModal());
 
 function render() {
+  $('finger').style.display = turnCount ? 'none' : '';
+  $('tap').hidden = turnCount >= N;
+  $('hint').hidden = turnCount < N;
+  if (turnCount > 0 && turnCount < N) $('tap').textContent = turnCount === N-1 ? '마지막 한 장 넘기기' : '한 장 더 넘기기';
   const d = dateOf(turnCount), newYear = turnCount === N;
   $('ym').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월`;
   $('day').textContent = d.getDate();
@@ -457,6 +467,7 @@ function turn() {
   firework(); setTimeout(firework, 250);
 }
 $('page').addEventListener('click', turn);
+$('tap').addEventListener('click', turn);
 
 // 눈과 별
 if (!calm) {
